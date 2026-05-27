@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révisions Oral de DNL</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hist: #c0392b;
+    --hist-light: #f9ecec;
+    --hist-mid: #e8a09a;
+    --geo: #1a6b4a;
+    --geo-light: #eaf4f0;
+    --geo-mid: #7ec8a8;
+    --bg: #faf9f7;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e8e4df;
+    --shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: sticky; top:0; z-index:100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  header .flag { font-size:22px; letter-spacing:4px; margin-bottom:6px; }
+  header h1 { font-family:'Playfair Display',serif; color:#fff; font-size:clamp(18px,5vw,26px); font-weight:900; line-height:1.15; }
+  header p { color:rgba(255,255,255,0.6); font-size:12px; margin-top:4px; letter-spacing:1.5px; text-transform:uppercase; }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display:flex; gap:0;
+    background:#fff;
+    border-bottom: 2px solid var(--border);
+    position: sticky; top:100px; z-index:90;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    flex:1; min-width:140px;
+    padding:14px 10px;
+    border:none; background:transparent;
+    font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:0.5px; text-transform:uppercase;
+    cursor:pointer; transition:all .2s;
+    color:var(--muted);
+    border-bottom: 3px solid transparent;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .nav-tab.hist.active { color:var(--hist); border-bottom-color:var(--hist); background:var(--hist-light); }
+  .nav-tab.geo.active  { color:var(--geo);  border-bottom-color:var(--geo);  background:var(--geo-light); }
+  .nav-tab .dot { width:8px;height:8px;border-radius:50%; flex-shrink:0; }
+  .nav-tab.hist .dot { background:var(--hist); }
+  .nav-tab.geo  .dot  { background:var(--geo); }
+
+  /* ── SECTIONS ── */
+  .section { display:none; padding:16px 14px 40px; max-width:680px; margin:0 auto; }
+  .section.active { display:block; }
+
+  /* ── CHAPTER LIST ── */
+  .chapter-btn {
+    width:100%; text-align:left; border:none; cursor:pointer;
+    background:var(--card); border-radius:14px; padding:16px 18px;
+    margin-bottom:10px; box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:space-between;
+    transition:transform .15s, box-shadow .15s;
+    font-family:'DM Sans',sans-serif;
+  }
+  .chapter-btn:active { transform:scale(0.98); }
+  .chapter-btn .ch-info { display:flex; align-items:center; gap:12px; }
+  .chapter-btn .ch-num {
+    font-family:'Playfair Display',serif; font-size:28px; font-weight:900; line-height:1;
+    opacity:0.15;
+  }
+  .hist .chapter-btn .ch-num { color:var(--hist); }
+  .geo  .chapter-btn .ch-num { color:var(--geo); }
+  .chapter-btn .ch-title { font-size:14px; font-weight:600; color:var(--text); }
+  .chapter-btn .ch-sub   { font-size:11px; color:var(--muted); margin-top:2px; }
+  .chapter-btn .ch-arrow { font-size:18px; color:var(--muted); transition:transform .2s; }
+  .chapter-btn.open .ch-arrow { transform:rotate(90deg); }
+
+  /* ── CHAPTER PANEL ── */
+  .chapter-panel { display:none; margin-bottom:12px; }
+  .chapter-panel.open { display:block; }
+
+  /* ── SUB-TABS (inside chapter) ── */
+  .sub-tabs {
+    display:flex; gap:6px; flex-wrap:wrap;
+    padding:10px 0 14px;
+  }
+  .sub-tab {
+    padding:8px 14px; border-radius:20px; border:none; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-size:12px; font-weight:600;
+    transition:all .15s; letter-spacing:0.3px;
+    background:var(--border); color:var(--muted);
+  }
+  .hist .sub-tab.active { background:var(--hist); color:#fff; }
+  .geo  .sub-tab.active { background:var(--geo);  color:#fff; }
+
+  .sub-content { display:none; }
+  .sub-content.active { display:block; }
+
+  /* ── KEY FACTS CARDS ── */
+  .fact-grid { display:grid; gap:10px; }
+  .fact-card {
+    background:var(--card); border-radius:12px; padding:14px 16px;
+    box-shadow:var(--shadow);
+    border-left: 4px solid transparent;
+  }
+  .hist .fact-card { border-left-color:var(--hist); }
+  .geo  .fact-card { border-left-color:var(--geo); }
+  .fact-card .fc-label { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+  .hist .fact-card .fc-label { color:var(--hist); }
+  .geo  .fact-card .fc-label { color:var(--geo); }
+  .fact-card .fc-text { font-size:14px; line-height:1.6; color:var(--text); }
+  .fact-card strong { font-weight:700; }
+
+  /* ── TIMELINE ── */
+  .timeline { position:relative; padding-left:28px; }
+  .timeline::before {
+    content:''; position:absolute; left:10px; top:0; bottom:0;
+    width:2px; background:var(--hist-mid);
+  }
+  .tl-item { position:relative; margin-bottom:18px; }
+  .tl-dot {
+    position:absolute; left:-24px; top:3px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--hist); border:2px solid #fff;
+    box-shadow:0 0 0 2px var(--hist);
+  }
+  .tl-year { font-size:11px; font-weight:700; color:var(--hist); letter-spacing:1px; }
+  .tl-event { font-size:13px; color:var(--text); line-height:1.5; }
+
+  /* ── VOCAB TABLE ── */
+  .vocab-item {
+    background:var(--card); border-radius:10px; padding:12px 14px;
+    margin-bottom:8px; box-shadow:var(--shadow);
+    display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  }
+  .vocab-en { font-size:14px; font-weight:600; color:var(--text); }
+  .vocab-fr { font-size:13px; color:var(--muted); text-align:right; max-width:55%; }
+
+  /* ── QUIZ / FLASHCARDS ── */
+  .flashcard-wrap { perspective:1000px; margin-bottom:12px; }
+  .flashcard {
+    background:var(--card); border-radius:14px; padding:28px 20px;
+    box-shadow:var(--shadow); text-align:center; cursor:pointer;
+    min-height:130px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px;
+    border:2px solid var(--border); transition:border-color .2s;
+    position:relative;
+  }
+  .hist .flashcard { border-top:4px solid var(--hist); }
+  .geo  .flashcard { border-top:4px solid var(--geo); }
+  .flashcard .fc-q { font-size:15px; font-weight:600; }
+  .flashcard .fc-a { font-size:14px; color:var(--muted); display:none; margin-top:6px; }
+  .flashcard.revealed .fc-a { display:block; }
+  .flashcard .tap-hint { font-size:11px; color:var(--border); position:absolute; bottom:10px; }
+  .hist .flashcard .tap-hint { color:var(--hist-mid); }
+  .geo  .flashcard .tap-hint  { color:var(--geo-mid); }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-family:'Playfair Display',serif;
+    font-size:22px; font-weight:900;
+    margin: 18px 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hist .sec-title { color:var(--hist); }
+  .geo  .sec-title { color:var(--geo); }
+  .sec-title::after {
+    content:''; flex:1; height:2px; border-radius:2px;
+    background: linear-gradient(90deg, currentColor, transparent);
+    opacity:0.2;
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display:inline-block; padding:3px 8px; border-radius:6px;
+    font-size:10px; font-weight:700; letter-spacing:0.5px;
+    text-transform:uppercase; margin-bottom:10px;
+  }
+  .hist .badge { background:var(--hist-light); color:var(--hist); }
+  .geo  .badge  { background:var(--geo-light);  color:var(--geo); }
+
+  /* ── INTRO SPLASH ── */
+  .splash {
+    text-align:center; padding:30px 20px;
+    background:var(--card); border-radius:16px;
+    box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .splash .emoji { font-size:40px; margin-bottom:8px; }
+  .splash h2 { font-family:'Playfair Display',serif; font-size:20px; margin-bottom:8px; }
+  .splash p  { font-size:13px; color:var(--muted); line-height:1.6; }
+
+  /* ── SCROLLABLE TIMELINE (horizontal) ── */
+  .htl-wrap { overflow-x:auto; padding:10px 0; }
+  .htl {
+    display:flex; gap:0; align-items:flex-start;
+    width:max-content; padding:0 10px 10px;
+  }
+  .htl-item {
+    display:flex; flex-direction:column; align-items:center;
+    width:110px; flex-shrink:0;
+  }
+  .htl-dot {
+    width:14px;height:14px;border-radius:50%;
+    background:var(--hist); border:2px solid #fff;
+    box-shadow:0 0 0 2px var(--hist);
+    z-index:1; flex-shrink:0;
+    margin-top:26px;
+  }
+  .htl-line { flex:1; height:2px; background:var(--hist-mid); margin-top:32px; width:calc(100% - 14px); }
+  .htl-year { font-size:11px; font-weight:700; color:var(--hist); }
+  .htl-ev   { font-size:10px; color:var(--text); text-align:center; margin-top:4px; line-height:1.3; max-width:100px; }
+  .htl-row  { display:flex; align-items:center; width:100%; }
+
+  /* ── QUICK RECALL ── */
+  .recall-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .recall-card {
+    background:var(--card); border-radius:10px; padding:12px 10px;
+    text-align:center; box-shadow:var(--shadow); cursor:pointer;
+  }
+  .recall-card .rc-top { font-size:20px; margin-bottom:4px; }
+  .recall-card .rc-word { font-size:12px; font-weight:700; }
+  .hist .recall-card .rc-word { color:var(--hist); }
+  .geo  .recall-card .rc-word  { color:var(--geo); }
+  .recall-card .rc-def { font-size:11px; color:var(--muted); display:none; margin-top:4px; line-height:1.4; }
+  .recall-card.revealed .rc-def { display:block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="flag">🇬🇧 🇫🇷</div>
+  <h1>Révisions Oral de DNL</h1>
+  <p>Terminale · Histoire-Géographie · Euro Anglais</p>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab hist active" onclick="switchSection('hist')">
+    <span class="dot"></span> History
+  </button>
+  <button class="nav-tab geo" onclick="switchSection('geo')">
+    <span class="dot"></span> Geography
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HISTORY SECTION
+═══════════════════════════════════════════ -->
+<div id="hist-section" class="section hist active">
+  <div class="splash">
+    <div class="emoji">⚔️</div>
+    <h2>History</h2>
+    <p>World War II &amp; The Cold War<br>Tap each chapter to expand it.</p>
+  </div>
+
+  <!-- CHAPTER 1 -->
+  <button class="chapter-btn" onclick="toggleChapter('ch1')">
+    <div class="ch-info">
+      <span class="ch-num">1</span>
+      <div>
+        <div class="ch-title">World War II (1939–1945)</div>
+        <div class="ch-sub">Causes, major battles, consequences</div>
+      </div>
+    </div>
+    <span class="ch-arrow" id="ch1-arrow">›</span>
+  </button>
+  <div class="chapter-panel" id="ch1-panel">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchSub('ch1','notes')">📖 Notes</button>
+      <button class="sub-tab" onclick="switchSub('ch1','timeline')">📅 Timeline</button>
+      <button class="sub-tab" onclick="switchSub('ch1','flash')">🃏 Flashcards</button>
+      <button class="sub-tab" onclick="switchSub('ch1','vocab')">🇫🇷 Vocab</button>
+    </div>
+
+    <!-- NOTES -->
+    <div class="sub-content active" id="ch1-notes">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fc-label">Start of the war</div><div class="fc-text">Germany invaded <strong>Poland on 1 Sept 1939</strong> → UK &amp; France declared war on Germany. The "Phoney War" (Sept 1939 – Apr 1940): almost no real fighting.</div></div>
+        <div class="fact-card"><div class="fc-label">Blitzkrieg 1940</div><div class="fc-text">"Lightning war": fast tank-based attacks. Germany conquered Denmark, Norway (Apr), then Belgium, Netherlands, France (May–Jun 1940) → France collapsed June 1940.</div></div>
+        <div class="fact-card"><div class="fc-label">Dunkirk &amp; Churchill</div><div class="fc-text"><strong>Operation Dynamo</strong>: hundreds of thousands of Allied soldiers evacuated from Dunkirk. <strong>Winston Churchill</strong> became PM in May 1940 and rallied resistance.</div></div>
+        <div class="fact-card"><div class="fc-label">Battle of Britain</div><div class="fc-text">Jul–Oct 1940: Luftwaffe bombed British cities (The Blitz). RAF defended with help of <strong>radar technology</strong>. Hitler failed to invade Britain → major Allied turning point.</div></div>
+        <div class="fact-card"><div class="fc-label">1941: Global expansion</div><div class="fc-text">German U-boats threatened Atlantic supplies. <strong>Operation Barbarossa</strong> (Jun 1941): Germany invaded Soviet Union. Massive casualties &amp; start of Holocaust.</div></div>
+        <div class="fact-card"><div class="fc-label">Pearl Harbor</div><div class="fc-text">Dec 1941: Japan attacked US naval base in Hawaii → USA entered the war → truly global conflict.</div></div>
+        <div class="fact-card"><div class="fc-label">Turning points 1942–43</div><div class="fc-text">El Alamein (N. Africa) reversed Axis gains. <strong>Stalingrad</strong> was the key Eastern Front turning point. Allied invasion of Italy → Mussolini's fall.</div></div>
+        <div class="fact-card"><div class="fc-label">Liberation 1944</div><div class="fc-text"><strong>D-Day, 6 June 1944</strong>: Allied landings in Normandy. Landings in Provence (15 Aug). Western Europe liberated. British civilians: rationing + Home Guard.</div></div>
+        <div class="fact-card"><div class="fc-label">End of war 1945</div><div class="fc-text">Germany surrendered 7 May 1945 (Hitler's suicide + fall of Berlin). Atomic bombs on Hiroshima (6 Aug) &amp; Nagasaki (9 Aug). Japan surrendered 14 Aug; official signing 2 Sept 1945.</div></div>
+        <div class="fact-card"><div class="fc-label">Propaganda</div><div class="fc-text"><strong>UK:</strong> encouraged support, rationing, calm; posters, radio, films. <strong>Nazi Germany:</strong> glorified Hitler, spread racist ideology, dehumanised enemies. Both aimed to control morale &amp; information.</div></div>
+        <div class="fact-card"><div class="fc-label">Consequences</div><div class="fc-text">~60 million deaths. Created <strong>United Nations</strong> (1945). Start of decolonisation. USA &amp; USSR became superpowers. Beginning of Cold War. UK built welfare state.</div></div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="sub-content" id="ch1-timeline">
+      <div class="htl-wrap">
+        <div class="htl">
+          <div class="htl-item">
+            <div class="htl-year">Sept 1939</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Germany invades Poland → WWII begins</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">May 1940</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Dunkirk evacuation + Churchill PM</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">Jun 1940</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">France collapses</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">Jul–Oct 1940</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Battle of Britain + The Blitz</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">Jun 1941</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Operation Barbarossa (USSR)</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">Dec 1941</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Pearl Harbor → USA enters war</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">1942–43</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">El Alamein + Stalingrad: turning points</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">6 Jun 1944</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">D-Day, Normandy landings</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">7 May 1945</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Germany surrenders</div>
+          </div>
+          <div class="htl-item">
+            <div class="htl-year">Aug 1945</div>
+            <div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div>
+            <div class="htl-ev">Atomic bombs → Japan surrenders</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div class="sub-content" id="ch1-flash">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">👆 Tap a card to reveal the answer</p>
+      <div id="ch1-cards"></div>
+    </div>
+
+    <!-- VOCAB -->
+    <div class="sub-content" id="ch1-vocab">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Key vocabulary with French translation</p>
+      <div id="ch1-vocablist"></div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 2 -->
+  <button class="chapter-btn" onclick="toggleChapter('ch2')">
+    <div class="ch-info">
+      <span class="ch-num">2</span>
+      <div>
+        <div class="ch-title">The Cold War</div>
+        <div class="ch-sub">Cuba · Korea · Vietnam · Berlin</div>
+      </div>
+    </div>
+    <span class="ch-arrow" id="ch2-arrow">›</span>
+  </button>
+  <div class="chapter-panel" id="ch2-panel">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchSub('ch2','notes')">📖 Notes</button>
+      <button class="sub-tab" onclick="switchSub('ch2','timeline')">📅 Timeline</button>
+      <button class="sub-tab" onclick="switchSub('ch2','flash')">🃏 Flashcards</button>
+      <button class="sub-tab" onclick="switchSub('ch2','vocab')">🇫🇷 Vocab</button>
+    </div>
+
+    <div class="sub-content active" id="ch2-notes">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fc-label">Origins</div><div class="fc-text">After WWII: USA &amp; USSR both stockpile nuclear weapons (arms race). World divided: <strong>Western bloc</strong> (capitalist, USA) vs <strong>Eastern bloc</strong> (communist, USSR).</div></div>
+        <div class="fact-card"><div class="fc-label">Cuban Missile Crisis 1962</div><div class="fc-text">1959: Castro's revolution → communist Cuba. Bay of Pigs (1961) failed US invasion. USSR placed nuclear missiles in Cuba. Kennedy gave ultimatum to Khrushchev. <strong>Deal:</strong> USSR removed Cuba missiles; USA secretly removed Turkey missiles.</div></div>
+        <div class="fact-card"><div class="fc-label">Korean War 1950–53</div><div class="fc-text">Korea divided after WWII: communist North (USSR/China) vs capitalist South (USA/UN). North invaded South June 1950. Truman led US forces. Ended with armistice 1953 → Korea still divided.</div></div>
+        <div class="fact-card"><div class="fc-label">Vietnam War 1955–75</div><div class="fc-text">Vietnam split 1954: communist North (Ho Chi Minh) vs US-backed South. Gulf of Tonkin 1964 → US escalation. <strong>Domino Theory</strong> drove US involvement. Viet Cong guerrillas + US public opposition → quagmire. USA lost.</div></div>
+        <div class="fact-card"><div class="fc-label">Berlin Blockade 1948–49</div><div class="fc-text">West Berlin = Western enclave in Soviet territory. Stalin blockaded the city. Response: <strong>Berlin Airlift</strong> supplied West Berlin by air for almost a year. Stalin ended blockade May 1949.</div></div>
+        <div class="fact-card"><div class="fc-label">NATO (1949)</div><div class="fc-text">North Atlantic Treaty Organization: military alliance between USA, Canada, UK, France, Italy, W. Europe → collective defence against Soviet expansion. USSR response: Warsaw Pact (communist countries).</div></div>
+        <div class="fact-card"><div class="fc-label">Berlin Wall 1961–1989</div><div class="fc-text">GDR built the Wall to stop East Germans fleeing West. Before 1961: ~3.5 million fled. After: only ~5,000 managed to escape (via "death strips"). Kennedy: Wall = symbol of communist failure. Fell 1989.</div></div>
+        <div class="fact-card"><div class="fc-label">East vs West Germany</div><div class="fc-text"><strong>GDR (East):</strong> planned economy, Stasi secret police, free health &amp; education. <strong>FRG (West):</strong> market economy, democracy, strong economic growth.</div></div>
+        <div class="fact-card"><div class="fc-label">End of Cold War</div><div class="fc-text">Gorbachev's reforms: <strong>Glasnost</strong> (political freedoms / freedom of speech) + <strong>Perestroika</strong> (economic reform, introduces capitalism). Berlin Wall fell 1989. USSR dissolved 1991. Boris Yeltsin became Russian president.</div></div>
+      </div>
+    </div>
+
+    <div class="sub-content" id="ch2-timeline">
+      <div class="htl-wrap">
+        <div class="htl">
+          <div class="htl-item"><div class="htl-year">1945</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">End of WWII → Cold War begins</div></div>
+          <div class="htl-item"><div class="htl-year">1948–49</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Berlin Blockade &amp; Airlift</div></div>
+          <div class="htl-item"><div class="htl-year">1949</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">NATO created; Germany divided (FRG/GDR)</div></div>
+          <div class="htl-item"><div class="htl-year">1950–53</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Korean War</div></div>
+          <div class="htl-item"><div class="htl-year">1955–75</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Vietnam War</div></div>
+          <div class="htl-item"><div class="htl-year">1961</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Berlin Wall built; Bay of Pigs</div></div>
+          <div class="htl-item"><div class="htl-year">Oct 1962</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Cuban Missile Crisis</div></div>
+          <div class="htl-item"><div class="htl-year">1979–89</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">USSR–Afghanistan War</div></div>
+          <div class="htl-item"><div class="htl-year">1989</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">Berlin Wall falls</div></div>
+          <div class="htl-item"><div class="htl-year">1991</div><div class="htl-row"><div class="htl-dot"></div><div class="htl-line"></div></div><div class="htl-ev">USSR dissolved → Cold War ends</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-content" id="ch2-flash"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">👆 Tap a card to reveal the answer</p><div id="ch2-cards"></div></div>
+    <div class="sub-content" id="ch2-vocab"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Key vocabulary with French translation</p><div id="ch2-vocablist"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GEOGRAPHY SECTION
+═══════════════════════════════════════════ -->
+<div id="geo-section" class="section geo">
+  <div class="splash">
+    <div class="emoji">🌍</div>
+    <h2>Geography</h2>
+    <p>Global Cities &amp; Ireland in Globalization<br>Tap each chapter to expand it.</p>
+  </div>
+
+  <!-- GEO CHAPTER 1 -->
+  <button class="chapter-btn" onclick="toggleChapter('gc1')">
+    <div class="ch-info">
+      <span class="ch-num">1</span>
+      <div>
+        <div class="ch-title">Global Cities</div>
+        <div class="ch-sub">New York &amp; Singapore</div>
+      </div>
+    </div>
+    <span class="ch-arrow" id="gc1-arrow">›</span>
+  </button>
+  <div class="chapter-panel" id="gc1-panel">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchSub('gc1','notes')">📖 Notes</button>
+      <button class="sub-tab" onclick="switchSub('gc1','flash')">🃏 Flashcards</button>
+      <button class="sub-tab" onclick="switchSub('gc1','vocab')">🇫🇷 Vocab</button>
+    </div>
+
+    <div class="sub-content active" id="gc1-notes">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fc-label">What is a global city?</div><div class="fc-text">A city strongly integrated into globalisation, acting as a major centre for: <strong>economic power</strong> (finance, business), <strong>cultural influence</strong>, communication &amp; transport, innovation &amp; technology.</div></div>
+        <div class="fact-card"><div class="fc-label">New York – Economy</div><div class="fc-text">Gross Metropolitan Product ≈ <strong>$2 trillion</strong>. Finance hub: Wall Street. HQ of major companies (finance, tech, media, healthcare). Attracts global investors.</div></div>
+        <div class="fact-card"><div class="fc-label">New York – Culture</div><div class="fc-text">~8 million inhabitants, 200+ nationalities, 800 languages spoken. "Melting pot". Cultural landmarks: MET, MoMA, Statue of Liberty, Empire State Building.</div></div>
+        <div class="fact-card"><div class="fc-label">New York – Connectivity</div><div class="fc-text">3 major airports (JFK, LaGuardia, Newark) connected to ~400 destinations. Major tech presence: Google, Amazon, Facebook, start-ups.</div></div>
+        <div class="fact-card"><div class="fc-label">New York – Challenges</div><div class="fc-text">Very high cost of living, housing problems, ageing infrastructure → risk for future competitiveness.</div></div>
+        <div class="fact-card"><div class="fc-label">Singapore – Overview</div><div class="fc-text">Located in SE Asia near Strait of Malacca. Independent from UK since 1965. Population ~6 million. One of the "Asian Tigers" (with S. Korea, Taiwan, Hong Kong).</div></div>
+        <div class="fact-card"><div class="fc-label">Singapore – Economy</div><div class="fc-text">High GDP per capita (≈ USA level). Very low unemployment (~2%). Low taxes + low corruption → attractive for multinationals. Strong financial sector.</div></div>
+        <div class="fact-card"><div class="fc-label">Singapore – Trade Hub</div><div class="fc-text">"At the crossroads of maritime trade routes." One of world's biggest ports. Major container shipping &amp; international airport hub.</div></div>
+        <div class="fact-card"><div class="fc-label">Singapore – Innovation</div><div class="fc-text">Investment in science &amp; tech (~$19 billion). Shift from low-skilled to high-tech economy. Tourist landmarks: Marina Bay Sands, Gardens by the Bay.</div></div>
+        <div class="fact-card"><div class="fc-label">Singapore – Weaknesses</div><div class="fc-text">Ageing population, strict immigration policies for low-skilled workers, real estate pressure.</div></div>
+      </div>
+    </div>
+
+    <div class="sub-content" id="gc1-flash"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">👆 Tap a card to reveal the answer</p><div id="gc1-cards"></div></div>
+    <div class="sub-content" id="gc1-vocab"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Key vocabulary with French translation</p><div id="gc1-vocablist"></div></div>
+  </div>
+
+  <!-- GEO CHAPTER 2 -->
+  <button class="chapter-btn" onclick="toggleChapter('gc2')">
+    <div class="ch-info">
+      <span class="ch-num">2</span>
+      <div>
+        <div class="ch-title">Ireland in Globalization</div>
+        <div class="ch-sub">Celtic Tiger, Brexit, Northern Ireland</div>
+      </div>
+    </div>
+    <span class="ch-arrow" id="gc2-arrow">›</span>
+  </button>
+  <div class="chapter-panel" id="gc2-panel">
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchSub('gc2','notes')">📖 Notes</button>
+      <button class="sub-tab" onclick="switchSub('gc2','flash')">🃏 Flashcards</button>
+      <button class="sub-tab" onclick="switchSub('gc2','vocab')">🇫🇷 Vocab</button>
+    </div>
+
+    <div class="sub-content active" id="gc2-notes">
+      <div class="fact-grid">
+        <div class="fact-card"><div class="fc-label">Historical background</div><div class="fc-text">1920: Ireland partitioned → Northern Ireland (UK) + Southern Ireland. 1921: Irish Free State created. 1949: Republic of Ireland officially proclaimed.</div></div>
+        <div class="fact-card"><div class="fc-label">Economic history</div><div class="fc-text">1950s: one of Europe's poorest countries. 1970s–80s: high unemployment &amp; inflation. From 1990s: industrialisation, foreign investment, tech boom → "<strong>Celtic Tiger</strong>".</div></div>
+        <div class="fact-card"><div class="fc-label">EU Integration</div><div class="fc-text">Joined EEC in 1973. Adopted euro 2002. Strong EU supporter: Maastricht Treaty approved by referendum. Benefits from EU single market.</div></div>
+        <div class="fact-card"><div class="fc-label">2008 Crisis</div><div class="fc-text">Global financial crisis hit Ireland hard. Banking collapse (bad loans). EU + IMF bailout 2010. Austerity measures → recovery after 2013.</div></div>
+        <div class="fact-card"><div class="fc-label">Brexit opportunity</div><div class="fc-text">After 2016 Brexit referendum, foreign companies left UK for Ireland (EU member, English-speaking, 12.5% corporate tax, skilled workforce). Many relocated to "<strong>Silicon Docks</strong>" Dublin: Google, Facebook, Microsoft, Amazon, JPMorgan.</div></div>
+        <div class="fact-card"><div class="fc-label">Ireland's trade</div><div class="fc-text">Main partners: EU (France, Germany, Netherlands), USA, UK. Key exports: pharmaceuticals, medical products, food (meat, dairy), tech goods. Trade balance: generally <strong>surplus</strong>.</div></div>
+        <div class="fact-card"><div class="fc-label">Northern Ireland conflict</div><div class="fc-text">Unionists (Protestant): stay in UK. Nationalists (Catholic): reunification with Ireland. <strong>The Troubles</strong> (1960s–1998): IRA vs British forces. Ended with <strong>Good Friday Agreement (1998)</strong>.</div></div>
+        <div class="fact-card"><div class="fc-label">Brexit &amp; the border</div><div class="fc-text">Problem: Ireland = EU / UK = left EU → need border checks, but hard border would threaten peace. Solutions: <strong>Northern Ireland Protocol (2021)</strong>: NI follows EU rules, checks between GB and NI. <strong>Windsor Framework (2023)</strong>: reduces trade checks, keeps peace.</div></div>
+        <div class="fact-card"><div class="fc-label">Common Travel Area</div><div class="fc-text">UK–Ireland agreement: citizens can live, work, study freely in both countries and access services (health, education). No strict border controls for people.</div></div>
+      </div>
+    </div>
+
+    <div class="sub-content" id="gc2-flash"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">👆 Tap a card to reveal the answer</p><div id="gc2-cards"></div></div>
+    <div class="sub-content" id="gc2-vocab"><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Key vocabulary with French translation</p><div id="gc2-vocablist"></div></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+
+const DATA = {
+  ch1: {
+    flash: [
+      {q:"What was the 'Phoney War'?", a:"Sept 1939 – Apr 1940: period of very little real fighting between France, UK and Germany after the declaration of war."},
+      {q:"What was Blitzkrieg?", a:"German 'lightning war' strategy using fast tank-based attacks. Used to conquer W. Europe in 1940."},
+      {q:"What was Operation Dynamo?", a:"The evacuation of Dunkirk (May–Jun 1940): hundreds of thousands of Allied soldiers rescued from the beaches by sea."},
+      {q:"Why was the Battle of Britain a turning point?", a:"Britain (with the RAF and radar) resisted the Luftwaffe alone after France fell — Hitler failed to invade the UK."},
+      {q:"What was Operation Barbarossa?", a:"Germany's invasion of the Soviet Union in June 1941, opening the Eastern Front and causing massive casualties."},
+      {q:"Why did the USA enter WWII?", a:"Japan attacked the US naval base at Pearl Harbor, Hawaii, in December 1941."},
+      {q:"Name two key turning points in 1942–43.", a:"El Alamein (N. Africa) and the Battle of Stalingrad (Eastern Front) — both reversed Axis advances."},
+      {q:"When was D-Day and what happened?", a:"6 June 1944: Allied forces landed in Normandy, France, beginning the liberation of Western Europe."},
+      {q:"What were the consequences of WWII?", a:"~60 million deaths; creation of the UN; start of decolonisation; USA & USSR became superpowers; beginning of the Cold War; UK welfare state."},
+      {q:"Difference between UK and Nazi propaganda?", a:"UK: encouraged support & calm, promoted rationing. Nazi: glorified Hitler, spread racist ideology, justified the war."},
+    ],
+    vocab: [
+      {en:"Outbreak", fr:"Déclenchement (de la guerre)"},
+      {en:"Phoney War", fr:"Drôle de guerre"},
+      {en:"Blitzkrieg", fr:"Guerre éclair"},
+      {en:"Evacuation", fr:"Évacuation"},
+      {en:"Battle of Britain", fr:"Bataille d'Angleterre"},
+      {en:"Luftwaffe", fr:"Force aérienne allemande"},
+      {en:"Radar", fr:"Radar (détection d'avions)"},
+      {en:"Turning point", fr:"Tournant / point décisif"},
+      {en:"D-Day / Normandy landings", fr:"Débarquement en Normandie"},
+      {en:"Surrender", fr:"Reddition / capitulation"},
+      {en:"Atomic bomb", fr:"Bombe atomique"},
+      {en:"Propaganda", fr:"Propagande"},
+      {en:"Rationing", fr:"Rationnement"},
+      {en:"Welfare state", fr:"État providence"},
+      {en:"Genocide / Holocaust", fr:"Génocide / Holocauste"},
+    ]
+  },
+  ch2: {
+    flash: [
+      {q:"What was the arms race?", a:"The US and USSR stockpiling nuclear weapons after WWII, increasing global tension and the risk of nuclear war."},
+      {q:"What caused the Cuban Missile Crisis?", a:"The USSR installed nuclear missiles in Cuba, close to the US coast, after the failed Bay of Pigs invasion (1961)."},
+      {q:"How was the Cuban crisis resolved?", a:"Deal: USSR removed missiles from Cuba; USA secretly removed missiles from Turkey; USA recognised Cuba's government."},
+      {q:"What was the Domino Theory?", a:"US theory that if one country fell to communism, its neighbours would follow, like falling dominoes."},
+      {q:"Why was Vietnam a 'quagmire' for the USA?", a:"Strong Viet Cong guerrilla resistance, support from China & USSR, heavy casualties, no military victory, and growing anti-war protests at home."},
+      {q:"Why was the Berlin Wall built?", a:"To stop East Germans (GDR) from fleeing to the West — about 3.5 million had left before 1961."},
+      {q:"What did Kennedy think of the Berlin Wall?", a:"He saw it as a symbol of communist failure and the division of Europe."},
+      {q:"What were Glasnost and Perestroika?", a:"Gorbachev's reforms in the 1980s: Glasnost = political freedoms (speech/religion); Perestroika = economic reform introducing capitalism."},
+      {q:"What was NATO?", a:"North Atlantic Treaty Organization (1949): military alliance of Western countries (USA, UK, France, etc.) against Soviet expansion."},
+      {q:"What ended the Korean War?", a:"An armistice in 1953 — no peace treaty. Korea remained divided at the 38th parallel."},
+    ],
+    vocab: [
+      {en:"Cold War", fr:"Guerre froide"},
+      {en:"Arms race", fr:"Course aux armements"},
+      {en:"Containment", fr:"Endiguement (du communisme)"},
+      {en:"Superpower", fr:"Superpuissance"},
+      {en:"Iron Curtain", fr:"Rideau de fer"},
+      {en:"Bay of Pigs", fr:"Baie des Cochons (Cuba)"},
+      {en:"Blockade", fr:"Blocus"},
+      {en:"Airlift", fr:"Pont aérien"},
+      {en:"Armistice", fr:"Armistice / cessez-le-feu"},
+      {en:"Guerrilla warfare", fr:"Guerre de guérilla"},
+      {en:"Quagmire", fr:"Bourbier / enlisement"},
+      {en:"Détente", fr:"Détente (diminution des tensions)"},
+      {en:"Glasnost", fr:"Liberté d'expression (réforme Gorbatchev)"},
+      {en:"Perestroika", fr:"Restructuration économique (réforme Gorbatchev)"},
+      {en:"The Troubles (N. Ireland)", fr:"Les Troubles (conflit nord-irlandais)"},
+    ]
+  },
+  gc1: {
+    flash: [
+      {q:"Define a 'global city'.", a:"A city strongly integrated into globalisation, acting as a major centre for economic power, cultural influence, transport, and innovation."},
+      {q:"What is Wall Street?", a:"New York's global financial centre — one of the most powerful economic hubs in the world."},
+      {q:"Why is New York called a 'melting pot'?", a:"It has 8 million inhabitants, 200+ nationalities and 800 languages spoken — extreme cultural diversity."},
+      {q:"What are New York's main challenges?", a:"Very high cost of living, housing/real estate problems, and ageing infrastructure."},
+      {q:"What are the 'Asian Tigers'?", a:"Singapore, South Korea, Taiwan, Hong Kong — fast-growing Asian economies with high GDP per capita."},
+      {q:"Why is Singapore strategically important?", a:"It sits at the Strait of Malacca, a key maritime trade route, and has one of the world's biggest container ports."},
+      {q:"What makes Singapore attractive to businesses?", a:"Low taxes, very low corruption, skilled workforce, strong financial sector, and high political stability."},
+      {q:"What are Singapore's main weaknesses?", a:"Ageing population, strict immigration for low-skilled workers, and real estate pressure."},
+    ],
+    vocab: [
+      {en:"Globalisation", fr:"Mondialisation"},
+      {en:"Global city / World city", fr:"Ville mondiale / métropole mondiale"},
+      {en:"Gross Metropolitan Product", fr:"Produit métropolitain brut"},
+      {en:"Finance hub", fr:"Centre financier"},
+      {en:"Melting pot", fr:"Creuset culturel / melting-pot"},
+      {en:"Connectivity", fr:"Connectivité / liaisons"},
+      {en:"Innovation hub", fr:"Pôle d'innovation"},
+      {en:"Asian Tigers", fr:"Dragons asiatiques / Tigres d'Asie"},
+      {en:"Maritime trade routes", fr:"Routes commerciales maritimes"},
+      {en:"Container shipping", fr:"Transport de conteneurs"},
+      {en:"GDP per capita", fr:"PIB par habitant"},
+      {en:"Multinational company", fr:"Entreprise multinationale"},
+    ]
+  },
+  gc2: {
+    flash: [
+      {q:"When did Ireland join the EEC and adopt the euro?", a:"Joined EEC in 1973; adopted the euro in 2002."},
+      {q:"What is the 'Celtic Tiger'?", a:"The term for Ireland's economic boom in the 1990s, driven by industrialisation, foreign investment and the tech sector."},
+      {q:"What happened to Ireland in 2008?", a:"The global financial crisis caused a banking collapse → EU/IMF bailout in 2010 → austerity until recovery after 2013."},
+      {q:"Why did companies move to Ireland after Brexit?", a:"Ireland is an EU member, English-speaking, has low corporate tax (12.5%) and a skilled workforce → 'Silicon Docks' Dublin."},
+      {q:"Name two solutions to the Irish border problem after Brexit.", a:"Northern Ireland Protocol (2021) and Windsor Framework (2023) — NI follows some EU rules, checks between GB and NI instead of on the island."},
+      {q:"What was the Good Friday Agreement?", a:"1998 peace deal that ended The Troubles in Northern Ireland, between Unionists, Nationalists and the British/Irish governments."},
+      {q:"What is the Common Travel Area (CTA)?", a:"A UK–Ireland agreement allowing citizens to live, work, study and access services freely in both countries with no strict border controls."},
+      {q:"What are Ireland's main exports?", a:"Pharmaceuticals, medical products, food products (meat, dairy, cereals), technology goods."},
+    ],
+    vocab: [
+      {en:"Partition", fr:"Partition / division du territoire"},
+      {en:"Celtic Tiger", fr:"Tigre celtique (boom économique irlandais)"},
+      {en:"Austerity measures", fr:"Mesures d'austérité"},
+      {en:"Corporate tax", fr:"Impôt sur les sociétés"},
+      {en:"Brexit", fr:"Brexit (sortie du Royaume-Uni de l'UE)"},
+      {en:"Silicon Docks", fr:"\"Silicon Docks\" (quartier tech de Dublin)"},
+      {en:"Unionists", fr:"Unionistes (veulent rester dans le RU)"},
+      {en:"Nationalists", fr:"Nationalistes (veulent la réunification)"},
+      {en:"The Troubles", fr:"Les Troubles (conflit nord-irlandais)"},
+      {en:"Good Friday Agreement", fr:"Accord du Vendredi Saint (1998)"},
+      {en:"Northern Ireland Protocol", fr:"Protocole sur l'Irlande du Nord"},
+      {en:"Windsor Framework", fr:"Accord de Windsor (2023)"},
+      {en:"Common Travel Area", fr:"Espace commun de voyage"},
+      {en:"Trade surplus", fr:"Excédent commercial"},
+      {en:"Bailout", fr:"Renflouement / plan de sauvetage"},
+    ]
+  }
+};
+
+// ── RENDER FLASHCARDS ──
+function renderFlash(id) {
+  const container = document.getElementById(id+'-cards');
+  if (!container || container.children.length > 0) return;
+  const cards = DATA[id].flash;
+  cards.forEach((c,i) => {
+    const div = document.createElement('div');
+    div.className = 'flashcard-wrap';
+    div.innerHTML = `<div class="flashcard" onclick="this.classList.toggle('revealed')">
+      <div class="fc-q">${c.q}</div>
+      <div class="fc-a">✅ ${c.a}</div>
+      <span class="tap-hint">tap to reveal</span>
+    </div>`;
+    container.appendChild(div);
+  });
+}
+
+// ── RENDER VOCAB ──
+function renderVocab(id) {
+  const container = document.getElementById(id+'-vocablist');
+  if (!container || container.children.length > 0) return;
+  const vocab = DATA[id].vocab;
+  vocab.forEach(v => {
+    const div = document.createElement('div');
+    div.className = 'vocab-item';
+    div.innerHTML = `<span class="vocab-en">${v.en}</span><span class="vocab-fr">${v.fr}</span>`;
+    container.appendChild(div);
+  });
+}
+
+// ── SECTION SWITCH ──
+function switchSection(s) {
+  document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(s+'-section').classList.add('active');
+  document.querySelectorAll('.nav-tab.'+s).forEach(el => el.classList.add('active'));
+}
+
+// ── CHAPTER TOGGLE ──
+function toggleChapter(id) {
+  const panel = document.getElementById(id+'-panel');
+  const arrow = document.getElementById(id+'-arrow');
+  const btn   = arrow.closest('.chapter-btn');
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  btn.classList.toggle('open', !isOpen);
+  if (!isOpen) {
+    // render dynamic content lazily
+    if (DATA[id]) { renderFlash(id); renderVocab(id); }
+  }
+}
+
+// ── SUB-TAB SWITCH ──
+function switchSub(chapter, tab) {
+  const panel = document.getElementById(chapter+'-panel');
+  panel.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+  panel.querySelectorAll('.sub-content').forEach(c => c.classList.remove('active'));
+  document.getElementById(chapter+'-'+tab).classList.add('active');
+  // find clicked button
+  panel.querySelectorAll('.sub-tab').forEach(b => {
+    if (b.getAttribute('onclick').includes("'"+tab+"'")) b.classList.add('active');
+  });
+}
+</script>
+</body>
+</html>
